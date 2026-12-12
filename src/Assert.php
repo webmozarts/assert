@@ -1643,7 +1643,17 @@ class Assert
         static::string($value);
         static::string($pattern);
 
-        if (!\preg_match($pattern, $value)) {
+        $result = @\preg_match($pattern, $value);
+
+        if (false === $result) {
+            $message = self::resolveMessage($message);
+            static::reportInvalidArgument(\sprintf(
+                $message ?: 'The pattern %s is not a valid regular expression.',
+                static::valueToString($pattern)
+            ));
+        }
+
+        if (!$result) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'The value %s does not match the expected pattern.',
@@ -1668,7 +1678,17 @@ class Assert
         static::string($value);
         static::string($pattern);
 
-        if (\preg_match($pattern, $value, $matches, PREG_OFFSET_CAPTURE)) {
+        $result = @\preg_match($pattern, $value, $matches, PREG_OFFSET_CAPTURE);
+
+        if (false === $result) {
+            $message = self::resolveMessage($message);
+            static::reportInvalidArgument(\sprintf(
+                $message ?: 'The pattern %s is not a valid regular expression.',
+                static::valueToString($pattern)
+            ));
+        }
+
+        if ($result) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'The value %s matches the pattern %s (at offset %d).',
