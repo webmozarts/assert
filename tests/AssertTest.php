@@ -18,6 +18,7 @@ use ArrayObject;
 use DateTime;
 use DateTimeImmutable;
 use Error;
+use ErrorException;
 use Exception;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -80,6 +81,13 @@ class AssertTest extends TestCase
             ['integerish', [1.23], false],
             ['integerish', [123], true],
             ['integerish', ['123'], true],
+            ['integerish', [1e30], false],
+            ['integerish', [-1e30], false],
+            ['integerish', [NAN], false],
+            ['integerish', [INF], false],
+            ['integerish', [-INF], false],
+            ['integerish', [(float) \PHP_INT_MAX], false],
+            ['integerish', [(float) \PHP_INT_MIN], true],
             ['positiveInteger', [123], true],
             ['positiveInteger', [1], true],
             ['positiveInteger', [-123], false],
@@ -702,6 +710,26 @@ class AssertTest extends TestCase
         }
 
         return array_values($methods);
+    }
+
+    #[DataProvider('integerishOutOfRangeProvider')]
+    public function testIntegerishDoesNotRaiseWarningForUnrepresentableFloats(float $value): void
+    {
+        set_error_handler(static function (int $severity, string $message): never {
+            throw new ErrorException($message, 0, $severity);
+        });
+
+        try {
+            $this->expectException('\InvalidArgumentException');
+            Assert::integerish($value);
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public static function integerishOutOfRangeProvider(): array
+    {
+        return [[1e30], [-1e30], [NAN], [INF], [-INF], [(float) \PHP_INT_MAX]];
     }
 
     #[DataProvider('getTests')]

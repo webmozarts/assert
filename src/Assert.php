@@ -114,7 +114,12 @@ class Assert
      */
     public static function integerish(mixed $value, string|callable $message = ''): int|float|string
     {
-        if (!\is_numeric($value) || $value != (int) $value) {
+        // Floats outside of the int range (and NAN/INF) cannot be integerish;
+        // casting them to int raises a warning as of PHP 8.5.
+        if (!\is_numeric($value)
+            || (\is_float($value) && !($value >= \PHP_INT_MIN && $value < -(float) \PHP_INT_MIN))
+            || $value != (int) $value
+        ) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected an integerish value. Got: %s',
