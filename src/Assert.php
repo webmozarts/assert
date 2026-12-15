@@ -1557,16 +1557,7 @@ class Assert
     {
         static::string($value);
 
-        $valid = isset($value[0]);
-
-        if ($valid) {
-            $locale = \setlocale(LC_CTYPE, '0');
-            \setlocale(LC_CTYPE, 'C');
-            $valid = \ctype_alpha($value[0]);
-            \setlocale(LC_CTYPE, $locale);
-        }
-
-        if (!$valid) {
+        if (!\preg_match('/^[a-zA-Z]/', $value)) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected a value to start with a letter. Got: %s',
@@ -1718,12 +1709,7 @@ class Assert
     {
         static::string($value, $message);
 
-        $locale = \setlocale(LC_CTYPE, '0');
-        \setlocale(LC_CTYPE, 'C');
-        $valid = !\ctype_alpha($value);
-        \setlocale(LC_CTYPE, $locale);
-
-        if ($valid) {
+        if (!\preg_match('/^[a-zA-Z]+$/D', $value)) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected a value to contain only letters. Got: %s',
@@ -1747,12 +1733,7 @@ class Assert
     {
         static::string($value, $message);
 
-        $locale = \setlocale(LC_CTYPE, '0');
-        \setlocale(LC_CTYPE, 'C');
-        $valid = !\ctype_digit($value);
-        \setlocale(LC_CTYPE, $locale);
-
-        if ($valid) {
+        if (!\preg_match('/^[0-9]+$/D', $value)) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected a value to contain digits only. Got: %s',
@@ -1776,12 +1757,7 @@ class Assert
     {
         static::string($value, $message);
 
-        $locale = \setlocale(LC_CTYPE, '0');
-        \setlocale(LC_CTYPE, 'C');
-        $valid = !\ctype_alnum($value);
-        \setlocale(LC_CTYPE, $locale);
-
-        if ($valid) {
+        if (!\preg_match('/^[a-zA-Z0-9]+$/D', $value)) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected a value to contain letters and digits only. Got: %s',
@@ -1809,12 +1785,7 @@ class Assert
     {
         static::string($value, $message);
 
-        $locale = \setlocale(LC_CTYPE, '0');
-        \setlocale(LC_CTYPE, 'C');
-        $valid = !\ctype_lower($value);
-        \setlocale(LC_CTYPE, $locale);
-
-        if ($valid) {
+        if (!\preg_match('/^[a-z]+$/D', $value)) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected a value to contain lowercase characters only. Got: %s',
@@ -1840,12 +1811,7 @@ class Assert
     {
         static::string($value, $message);
 
-        $locale = \setlocale(LC_CTYPE, '0');
-        \setlocale(LC_CTYPE, 'C');
-        $valid = !\ctype_upper($value);
-        \setlocale(LC_CTYPE, $locale);
-
-        if ($valid) {
+        if (!\preg_match('/^[A-Z]+$/D', $value)) {
             $message = self::resolveMessage($message);
             static::reportInvalidArgument(\sprintf(
                 $message ?: 'Expected a value to contain uppercase characters only. Got: %s',
