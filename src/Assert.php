@@ -2755,7 +2755,7 @@ class Assert
         $uuid = '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}';
 
         // URN form as specified by RFC 9562, e.g. "urn:uuid:ff6f8cb0-...".
-        if (\str_starts_with($value, 'urn:uuid:') && \preg_match('/^urn:uuid:'.$uuid.'$/D', $value)) {
+        if (\preg_match('/^urn:uuid:'.$uuid.'$/iD', $value)) {
             return $value;
         }
 
